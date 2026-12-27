@@ -38,4 +38,9 @@ target_link_libraries(${PROJECT_NAME}
   PUBLIC ${RAYLIB_LIBS}
 )
 
-
+install(TARGETS metronome
+  DESTINATION bin)
+install(FILES "${PROJECT_SOURCE_DIR}/media/metronome-icon.png"
+	      "${PROJECT_SOURCE_DIR}/media/click-sound.mp3"
+  DESTINATION data/metronome
+)

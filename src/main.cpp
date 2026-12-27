@@ -8,22 +8,25 @@
 #include "style_terminal.h"
 
 #include <algorithm>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include <cmath>
 #include <cstdlib>
+
+#define MEDIA_DIR "/home/gustavo/data/metronome/"
 
 enum State
 {
   RUNNING,
   SETTING,
   EXIT_MESSAGE,
-  EXIT_CONFIRMED  
+  EXIT_CONFIRMED
 };
 
 const std::string Version = std::to_string (METRONOME_VERSION_MAJOR) + "." + std::to_string (METRONOME_VERSION_MINOR);
 
-const std::string TICK_SOUND_FILE = MEDIA_DIR "dragon-studio-slow-cinematic-clock-ticking-357979.mp3";
+const std::string TICK_SOUND_FILE = MEDIA_DIR "click-sound.mp3";
 const int AREA = 40;
 const int MARGIN = 4;
 
@@ -54,10 +57,14 @@ char COMMANDS[] = "Keyboard:\n\
 bool bpm_data_box_editable = false;
 
 Sound
-make_click_sound ()
+load_click_sound ()
 {
   Sound result = LoadSound (TICK_SOUND_FILE.c_str ());
-  assert (IsSoundValid (result));
+  if (!IsSoundValid (result))
+    {
+      std::cout << "Can't find file: '" << TICK_SOUND_FILE << "'. Aborting." << std::endl;
+      exit (EXIT_FAILURE);
+  }
   SetSoundVolume (result, CLICK_VOLUME);
   return result;
 }
@@ -113,9 +120,9 @@ bool
 draw_bottom ()
 {
   bool result;
-  
+
   DrawRectangleLinesEx (BEAT_BOX, 1, GetColor (GuiGetStyle (DEFAULT, BORDER_COLOR_NORMAL)));
-  
+
   GuiSetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL, TEXT_ALIGN_TOP);
   GuiTextBox (COMMAND_BOX, COMMANDS, box_maker.cell (), false);
   GuiSetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL, TEXT_ALIGN_MIDDLE);
@@ -123,7 +130,7 @@ draw_bottom ()
   GuiToggle (RUN_BOX, "RUN", &result);
 
   result = result || IsKeyPressed (KEY_SPACE);
-        
+
   return result;
 }
 
@@ -134,7 +141,7 @@ draw_status_bar (bool is_running)
 }
 
 // >0 confirm <0 cancel 0 no answer
-int 
+int
 show_exit_message ()
 {
   DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, Fade(RAYWHITE, 0.8f));
@@ -148,7 +155,7 @@ show_exit_message ()
   GuiMessageBox (message_box, GuiIconText (ICON_EXIT, "Close Window"),
                  "Exit?", "(C)ancel;(O)k", &button_pressed);
   if ((button_pressed == 0) || (button_pressed == 1) || IsKeyPressed (KEY_C)) return -1;
-  else if ((button_pressed == 2) || IsKeyPressed (KEY_O)) return 1;  
+  else if ((button_pressed == 2) || IsKeyPressed (KEY_O)) return 1;
   else return 0;
 }
 
@@ -166,7 +173,7 @@ main ()
   int beats_per_bar = 4;
   int beat = 0;
   double next_beat_time = 0;
-  Sound click_sound = make_click_sound ();
+  Sound click_sound = load_click_sound ();
 
   while (not (state == EXIT_CONFIRMED))
     {
@@ -179,7 +186,7 @@ main ()
             state = EXIT_MESSAGE;
             StopSound (click_sound);
           }
-        
+
         switch (state)
           {
           case SETTING:
