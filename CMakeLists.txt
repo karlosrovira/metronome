@@ -18,7 +18,7 @@ configure_file(
   ${PROJECT_BINARY_DIR}/generated/config.h
 )
 
-#find_package(OpenGL REQUIRED)
+find_package(OpenGL REQUIRED)
 find_package(X11 REQUIRED)
 
 add_executable(${PROJECT_NAME}
